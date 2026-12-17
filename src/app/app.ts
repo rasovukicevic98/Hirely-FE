@@ -16,7 +16,7 @@ export class App {
   protected auth = inject(AuthService);
   protected notifications = inject(NotificationService);
   protected toast = inject(ToastService);
-  protected authConfigured = isAuth0Configured;
+  protected authConfigured = isAuth0Configured();
   protected menuOpen = signal(false);
   protected bellOpen = signal(false);
   protected year = new Date().getFullYear();

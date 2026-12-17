@@ -16,8 +16,9 @@ export const environment: AppEnvironment = {
     notificationsHub: '/hubs/notifications',
   },
   auth0: {
-    domain: 'dev-jj02owt6p682svj3.us.auth0.com',
-    clientId: 'YOUR_AUTH0_SPA_CLIENT_ID',
-    audience: 'https://hirely.com/api',
+    // domain and clientId come from public/config.json (not committed), see README.
+    domain: '',
+    clientId: '',
+    audience: 'https://api.hirely',
   },
 };

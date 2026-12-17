@@ -1,0 +1,23 @@
+# Netlify build for the Hirely frontend.
+# Required environment variables (Site configuration → Environment variables):
+#   AUTH0_DOMAIN, AUTH0_CLIENT_ID, API_URL (optional: AUTH0_AUDIENCE)
+# See scripts/write-runtime-config.mjs and the README.
+
+[build]
+  command = "node scripts/write-runtime-config.mjs && npm run build"
+  publish = "dist/Hirely-FE/browser"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app: every unknown path serves index.html so Angular routes work on refresh.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# config.json changes with the environment variables, never cache it.
+[[headers]]
+  for = "/config.json"
+  [headers.values]
+    Cache-Control = "no-cache"

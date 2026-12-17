@@ -1,0 +1,7 @@
+{
+  "auth0": {
+    "domain": "YOUR_TENANT.us.auth0.com",
+    "clientId": "YOUR_AUTH0_SPA_CLIENT_ID",
+    "audience": "https://api.hirely"
+  }
+}

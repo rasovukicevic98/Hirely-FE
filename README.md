@@ -29,7 +29,11 @@ Angular 21 frontend for [Hirely](https://github.com/rasovukicevic98/Hirely), a j
    ```powershell
    npm install
    ```
-2. Auth0: in `src/environments/environment.development.ts` (and `environment.ts` for production), set `auth0.clientId` to the Client ID of a **Single Page Application** in the Auth0 tenant. In that application, add `http://localhost:3000` to *Allowed Callback URLs*, *Allowed Logout URLs* and *Allowed Web Origins*.
+2. Auth0 settings are **not committed**: the app reads them at startup from `public/config.json`, which git ignores. Create it from the example and fill in the Domain and Client ID of the **Single Page Application** in the Auth0 tenant:
+   ```powershell
+   Copy-Item public/config.example.json public/config.json
+   ```
+   In that Auth0 application, add `http://localhost:3000` to *Allowed Callback URLs*, *Allowed Logout URLs* and *Allowed Web Origins*. In production, Netlify writes `config.json` from environment variables (see below).
 3. Roles must be in the access token under the claim `https://hirely.com/claims/roles`, and the email under `https://hirely.com/claims/email` (that is what the backend reads). If the tenant does not do this yet, add a post-login Action:
    ```js
    exports.onExecutePostLogin = async (event, api) => {
@@ -50,7 +54,7 @@ Angular 21 frontend for [Hirely](https://github.com/rasovukicevic98/Hirely), a j
 Users are not stored in the Hirely database: they live in Auth0. To create one test user per role (`admin@hirely.test`, `employer@hirely.test`, `jobseeker@hirely.test`), create an Auth0 Machine-to-Machine application with access to the Management API (scopes `read:users create:users update:users read:roles create:roles`) and run:
 
 ```powershell
-$env:AUTH0_M2M_CLIENT_ID="..."; $env:AUTH0_M2M_CLIENT_SECRET="..."; $env:SEED_PASSWORD="..."; npm run seed:users
+$env:AUTH0_DOMAIN="<tenant>.us.auth0.com"; $env:AUTH0_M2M_CLIENT_ID="..."; $env:AUTH0_M2M_CLIENT_SECRET="..."; $env:SEED_PASSWORD="..."; npm run seed:users
 ```
 
 To add a starter list of technologies (used to tag job posts), with the backend running:
@@ -59,10 +63,21 @@ To add a starter list of technologies (used to tag job posts), with the backend 
 npm run seed:technologies
 ```
 
-## Production
+## Production (Netlify)
 
-Set `apiUrl` in `src/environments/environment.ts` to the gateway URL and adjust the `api` paths to the gateway routes, then:
+`netlify.toml` holds the build settings. Before building, `scripts/write-runtime-config.mjs` writes `config.json` from environment variables, so nothing secret is committed.
 
-```powershell
-npm run build
-```
+1. In Netlify, choose **Add new site → Import an existing project** and pick this GitHub repository. Build command and publish folder come from `netlify.toml`.
+2. Under **Site configuration → Environment variables**, add:
+
+   | Variable | Value |
+   | --- | --- |
+   | `AUTH0_DOMAIN` | your Auth0 tenant domain |
+   | `AUTH0_CLIENT_ID` | the Auth0 SPA client ID |
+   | `AUTH0_AUDIENCE` | optional, defaults to `https://api.hirely` |
+   | `API_URL` | public URL of the backend gateway, e.g. `https://hirely-api.example.com` |
+
+3. In the Auth0 SPA application, add the Netlify URL (e.g. `https://hirely.netlify.app`) to *Allowed Callback URLs*, *Allowed Logout URLs* and *Allowed Web Origins*.
+4. Add the same URL to `Cors:AllowedOrigins` in the backend gateway's settings.
+
+The gateway forwards `/api/v1/{jobpost,jobapplication,company,technology,user}` and `/hubs` to the services, so the frontend only needs `API_URL`. The backend itself must be hosted somewhere public: Netlify serves only the frontend.

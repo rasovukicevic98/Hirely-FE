@@ -11,7 +11,7 @@
  * the scopes read:users, create:users, read:roles, create:roles, update:users.
  *
  * Usage (PowerShell):
- *   $env:AUTH0_DOMAIN="dev-jj02owt6p682svj3.us.auth0.com"
+ *   $env:AUTH0_DOMAIN="<your-tenant>.us.auth0.com"
  *   $env:AUTH0_M2M_CLIENT_ID="..."
  *   $env:AUTH0_M2M_CLIENT_SECRET="..."
  *   $env:SEED_PASSWORD="<a strong password for the test users>"
@@ -19,7 +19,7 @@
  */
 
 const {
-  AUTH0_DOMAIN = 'dev-jj02owt6p682svj3.us.auth0.com',
+  AUTH0_DOMAIN,
   AUTH0_M2M_CLIENT_ID,
   AUTH0_M2M_CLIENT_SECRET,
   AUTH0_CONNECTION = 'Username-Password-Authentication',
@@ -43,6 +43,7 @@ function fail(message) {
   process.exit(1);
 }
 
+if (!AUTH0_DOMAIN) fail('Set AUTH0_DOMAIN.');
 if (!AUTH0_M2M_CLIENT_ID || !AUTH0_M2M_CLIENT_SECRET)
   fail('Set AUTH0_M2M_CLIENT_ID and AUTH0_M2M_CLIENT_SECRET.');
 if (!SEED_PASSWORD) fail('Set SEED_PASSWORD (the password every seeded user gets).');

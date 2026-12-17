@@ -6,6 +6,7 @@ import { AuthService as Auth0Service } from '@auth0/auth0-angular';
 import { catchError, filter, firstValueFrom, map, of, switchMap, take } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Role } from './models';
+import { ToastService } from './toast';
 
 const ROLES_CLAIM = 'https://hirely.com/claims/roles';
 const EMAIL_CLAIM = 'https://hirely.com/claims/email';
@@ -25,7 +26,7 @@ function decodeJwt(token: string): AccessTokenClaims {
   }
 }
 
-export const isAuth0Configured = !environment.auth0.clientId.startsWith('YOUR_');
+export const isAuth0Configured = () => !!environment.auth0.domain && !!environment.auth0.clientId;
 
 /**
  * Wraps Auth0. Login and registration happen on the Auth0 Universal Login page;
@@ -34,6 +35,7 @@ export const isAuth0Configured = !environment.auth0.clientId.startsWith('YOUR_')
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private auth0 = inject(Auth0Service);
+  private toast = inject(ToastService);
 
   readonly isLoading = toSignal(this.auth0.isLoading$, { initialValue: true });
   readonly isAuthenticated = toSignal(this.auth0.isAuthenticated$, { initialValue: false });
@@ -75,6 +77,12 @@ export class AuthService {
         this.claims.set(claims);
         this.ready.set(true);
       });
+
+    // Errors returned by Auth0 after the login redirect (e.g. ?error=access_denied).
+    this.auth0.error$.subscribe((err: any) => {
+      const description = err?.error_description || err?.message || 'Login failed.';
+      this.toast.error(`Login failed: ${description}`);
+    });
   }
 
   hasRole(...roles: Role[]): boolean {
@@ -86,14 +94,22 @@ export class AuthService {
   }
 
   login(returnTo = window.location.pathname): void {
+    if (!this.ensureConfigured()) return;
     this.auth0.loginWithRedirect({ appState: { target: returnTo } });
   }
 
   register(returnTo = '/'): void {
+    if (!this.ensureConfigured()) return;
     this.auth0.loginWithRedirect({
       appState: { target: returnTo },
       authorizationParams: { screen_hint: 'signup' },
     });
+  }
+
+  private ensureConfigured(): boolean {
+    if (isAuth0Configured()) return true;
+    alert('Login is not configured: create public/config.json from public/config.example.json.');
+    return false;
   }
 
   logout(): void {

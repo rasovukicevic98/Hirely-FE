@@ -42,3 +42,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Local settings (Auth0 domain / client id) - see public/config.example.json
+/public/config.json

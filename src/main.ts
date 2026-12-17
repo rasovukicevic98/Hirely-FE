@@ -1,5 +1,13 @@
-import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
-import { App } from './app/app';
+import { loadRuntimeConfig } from './runtime-config';
 
-bootstrapApplication(App, appConfig).catch((err) => console.error(err));
+// The app (and Auth0) is loaded only after config.json is read, so they see the real settings.
+loadRuntimeConfig()
+  .then(async () => {
+    const [{ bootstrapApplication }, { appConfig }, { App }] = await Promise.all([
+      import('@angular/platform-browser'),
+      import('./app/app.config'),
+      import('./app/app'),
+    ]);
+    await bootstrapApplication(App, appConfig);
+  })
+  .catch((err) => console.error(err));

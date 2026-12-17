@@ -17,8 +17,9 @@ export const appConfig: ApplicationConfig = {
     // Attaches the access token to backend calls only when the user is logged in.
     provideHttpClient(withInterceptors([authInterceptor])),
     provideAuth0({
-      domain: environment.auth0.domain,
-      clientId: environment.auth0.clientId,
+      // Placeholder host keeps the app working (without login) when config.json is missing.
+      domain: environment.auth0.domain || 'auth0-not-configured.invalid',
+      clientId: environment.auth0.clientId || 'not-configured',
       authorizationParams: {
         redirect_uri: window.location.origin,
         audience: environment.auth0.audience,

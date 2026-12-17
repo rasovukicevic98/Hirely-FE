@@ -1,0 +1,8 @@
+{
+  "/api/v1/jobpost": { "target": "http://localhost:5001", "secure": false, "changeOrigin": true },
+  "/api/v1/jobapplication": { "target": "http://localhost:5003", "secure": false, "changeOrigin": true },
+  "/api/v1/technology": { "target": "http://localhost:5004", "secure": false, "changeOrigin": true },
+  "/api/v1/company": { "target": "http://localhost:5005", "secure": false, "changeOrigin": true },
+  "/api/v1/user": { "target": "http://localhost:5006", "secure": false, "changeOrigin": true },
+  "/hubs": { "target": "http://localhost:5003", "secure": false, "changeOrigin": true, "ws": true }
+}
